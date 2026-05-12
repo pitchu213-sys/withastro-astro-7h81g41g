@@ -1,0 +1,93 @@
+---
+---
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">أحلى القصص<br/>للأطفال</h1>
+    <div class="rexo-phrase-frame">
+      <p>أنا <b>ريكسو</b> 🦖 مقدم قناتكم المفضلة!<br/>أرافقكم في كل قصة وحلقة ممتعة.</p>
+    </div>
+    <button class="btn-yellow">🎬 ابدأ المغامرة</button>
+  </div>
+  <div class="character-box">
+    <div class="character-circle"></div>
+    <img class="character-img" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiGcJTrLMZgvJyOOyvxKrPGWHTkNBiRXsQZqG-Rud90ZeaKRjKzeRW3UN2fco_mH5TCJ6zDfk1RvnWMr8_9sdVaNL1SL6PFjyPMZ2JB4FmWPcFqhZlAaIHFT9TF5IBYQiSKAAFTBL0oRlV5uDlRyjxU_H08vL3qj_Wc1txMrOvTpdgeBJt_oaCBj151r50/s1600/1000002869.png" alt="ريكسو" />
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    background: radial-gradient(circle, #2e3192 0%, #1a1a4b 100%);
+    padding: 60px 10%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: right;
+    direction: rtl;
+    overflow: hidden;
+  }
+  .hero-content {
+    max-width: 400px;
+  }
+  .hero-title {
+    font-family: 'Lalezar', cursive;
+    font-size: 3rem;
+    line-height: 1.1;
+    margin-bottom: 15px;
+    color: #ffcc00;
+  }
+  .rexo-phrase-frame {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 15px;
+    padding: 15px 25px;
+    margin: 20px 0;
+  }
+  .rexo-phrase-frame p {
+    color: rgba(255,255,255,0.9);
+    margin: 0;
+    line-height: 1.6;
+  }
+  .btn-yellow {
+    background: #ffcc00;
+    color: #1a1a4b;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo';
+    font-size: 1rem;
+  }
+  .character-box {
+    width: 250px;
+    height: 250px;
+    position: relative;
+    margin-top: 30px;
+  }
+  .character-circle {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), rgba(100,180,255,0.08));
+    border: 2px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 50px rgba(100,180,255,0.4);
+  }
+  .character-img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    animation: rexo-float 4s ease-in-out infinite;
+  }
+  @keyframes rexo-float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-15px); }
+  }
+  @media (max-width: 768px) {
+    .hero-title { font-size: 2.5rem; }
+    .character-box { width: 200px; height: 200px; }
+  }
+</style>

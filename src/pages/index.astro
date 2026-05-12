@@ -1,0 +1,70 @@
+---
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Footer from '../components/Footer.astro';
+
+// استيراد القصص مباشرة من ملفات Markdown
+const storyFiles = import.meta.glob('../content/stories/*.md', { eager: true });
+const allStories = Object.entries(storyFiles).map(([path, mod]) => ({
+  slug: path.split('/').pop()?.replace('.md', ''),
+  ...mod.frontmatter
+}));
+
+// استيراد المقالات مباشرة من ملفات Markdown (بدلاً من articles.js المحذوف)
+const articleFiles = import.meta.glob('../content/articles/*.md', { eager: true });
+const allArticles = Object.entries(articleFiles).map(([path, mod]) => ({
+  slug: path.split('/').pop()?.replace('.md', ''),
+  ...mod.frontmatter
+}));
+
+const latestStories = allStories.slice(0, 4);
+const latestArticles = allArticles.slice(0, 4);
+---
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>أحلى القصص للأطفال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+      body { font-family: 'Tajawal', sans-serif; direction: rtl; background: #f4f8fb; margin: 0; }
+      .latest-section { padding: 50px 20px; text-align: center; }
+      .latest-section h2 { font-family: 'Lalezar'; font-size: 2.5rem; color: #1a3c5e; }
+      .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; max-width: 1000px; margin: 30px auto; }
+      .card { background: white; border-radius: 16px; padding: 24px; text-decoration: none; color: inherit; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: transform 0.2s; }
+      .card:hover { transform: translateY(-5px); }
+      .card h3 { margin: 0 0 10px; color: #1a3c5e; }
+      .card p { margin: 0; color: #6b7280; }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <Hero />
+
+    <section class="latest-section">
+      <h2>✨ أحدث القصص</h2>
+      <div class="cards-grid">
+        {latestStories.map(story => (
+          <a href={`/stories/${story.slug}`} class="card">
+            <h3>📖 {story.title}</h3>
+            <p>{story.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="latest-section" style="background: #f0f4f8;">
+      <h2>📝 أحدث المقالات</h2>
+      <div class="cards-grid">
+        {latestArticles.map(article => (
+          <a href={`/articles/${article.slug}`} class="card">
+            <h3>📚 {article.title}</h3>
+            <p>{article.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,44 @@
+---
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const articleFiles = import.meta.glob('../../content/articles/*.md');
+  const paths = [];
+  for (const [path, importFn] of Object.entries(articleFiles)) {
+    const slug = path.split('/').pop()?.replace('.md', '') || '';
+    const mod = await importFn();
+    paths.push({
+      params: { slug },
+      props: {
+        frontmatter: mod.frontmatter,
+        Content: mod.Content
+      }
+    });
+  }
+  return paths;
+}
+
+const { frontmatter, Content } = Astro.props;
+---
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{frontmatter.title} | أحلى القصص للأطفال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  </head>
+  <body>
+    <Header />
+    <ArticleLayout
+      title={frontmatter.title}
+      description={frontmatter.description}
+      author={frontmatter.author}
+      date={frontmatter.date}
+    >
+      <Content />
+    </ArticleLayout>
+    <Footer />
+  </body>
+</html>

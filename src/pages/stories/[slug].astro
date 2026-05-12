@@ -1,0 +1,196 @@
+---
+import BookGallery3D from '../../components/stories/BookGallery3D.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const storyFiles = import.meta.glob('../../content/stories/*.md');
+  const paths = [];
+
+  for (const [path, importFn] of Object.entries(storyFiles)) {
+    const slug = path.split('/').pop()?.replace('.md', '') || '';
+    const mod = await importFn();
+    paths.push({
+      params: { slug },
+      props: {
+        frontmatter: mod.frontmatter,
+        slug: slug   // ← أضفنا slug هنا
+      }
+    });
+  }
+  return paths;
+}
+
+const { frontmatter, slug } = Astro.props;   // ← استقبلنا slug هنا أيضاً
+---
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{frontmatter.title} | أحلى القصص للأطفال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+      :root { --primary: #1a3c5e; --accent: #f4a023; --warm-bg: #fff8e8; --warm-border: #e8d5a0; --warm-text: #4a3000; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'Tajawal', sans-serif; direction: rtl; background: #f4f8fb; color: #2c2c2c; line-height: 1.8; }
+      .hero { background: linear-gradient(135deg, rgba(13,43,69,0.88), rgba(26,60,94,0.88)), url({frontmatter.heroImage || ''}) center/cover; padding: 60px 20px 50px; text-align: center; color: white; position: relative; }
+      .hero::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to top, #f4f8fb, transparent); }
+      .hero-badge { display: inline-block; background: rgba(244,160,35,0.18); color: var(--accent); border: 1px solid rgba(244,160,35,0.4); padding: 6px 18px; border-radius: 50px; font-size: 13px; font-weight: 700; margin-bottom: 20px; }
+      .hero h1 { font-family: 'Amiri', serif; font-size: clamp(26px, 5vw, 42px); margin-bottom: 10px; }
+      .hero-desc { font-size: 1.1rem; color: rgba(255,255,255,0.8); }
+      .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+      .intro { background: var(--warm-bg); border: 2px solid var(--warm-border); border-radius: 20px; padding: 32px 24px; text-align: center; margin-top: -30px; position: relative; z-index: 1; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+      .intro-img { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--accent); margin-bottom: 16px; }
+      .intro h2 { font-family: 'Lalezar', sans-serif; font-size: 28px; color: var(--warm-text); margin-bottom: 12px; }
+      .intro p { font-size: 16px; color: #6b4c00; line-height: 1.9; margin-bottom: 24px; }
+      .actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+      .btn { border: none; border-radius: 50px; padding: 14px 28px; font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+      .btn-primary { background: linear-gradient(135deg, #f4a023, #e08c10); color: white; box-shadow: 0 6px 20px rgba(244,160,35,0.4); }
+      .btn-quiz { background: linear-gradient(135deg, #1e2d6e, #2d3d8e); color: white; box-shadow: 0 6px 20px rgba(30,45,110,0.4); }
+      .btn:hover { transform: translateY(-2px); }
+      .quiz-section { background: #1e2d6e; border-radius: 20px; padding: 28px 22px; margin: 30px 0; color: white; display: none; }
+      .quiz-title { font-family: 'Lalezar', sans-serif; font-size: 26px; color: var(--accent); text-align: center; margin-bottom: 16px; }
+      .quiz-progress { background: rgba(255,255,255,0.15); border-radius: 50px; height: 8px; overflow: hidden; margin-bottom: 24px; }
+      .quiz-progress-fill { background: linear-gradient(to left, #f4a023, #ffd166); height: 100%; border-radius: 50px; width: 0%; transition: width 0.4s; }
+      .question { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+      .option { display: block; width: 100%; background: #2d3d8e; border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; text-align: right; font-family: 'Tajawal', sans-serif; font-size: 16px; color: white; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+      .option:hover { background: #3d4d9e; }
+      .option.correct { background: #2e7d32 !important; border-color: #a5d6a7 !important; }
+      .option.wrong { background: #e53935 !important; border-color: #ffcdd2 !important; }
+      .feedback { padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; margin-top: 8px; display: none; }
+      .feedback.show { display: block; }
+      .feedback.correct { background: rgba(46,125,50,0.2); border: 1px solid #2e7d32; color: #a5d6a7; }
+      .feedback.wrong { background: rgba(229,57,53,0.2); border: 1px solid #e53935; color: #ffcdd2; }
+      .next-btn { display: block; margin-top: 12px; background: #f4a023; color: #1a3c5e; border: none; border-radius: 12px; padding: 13px; font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; text-align: center; }
+      .result-emoji { font-size: 64px; text-align: center; margin: 20px 0; }
+      .result-title { font-family: 'Lalezar', sans-serif; font-size: 28px; color: var(--accent); text-align: center; }
+      .result-score { font-size: 20px; font-weight: 800; text-align: center; color: white; }
+      .story-footer { background: var(--warm-bg); border: 2px solid var(--warm-border); border-radius: 20px; padding: 24px; text-align: center; margin: 30px 0; }
+    </style>
+  </head>
+  <body>
+    <Header />
+
+    <header class="hero">
+      <div class="hero-badge">🦖 قصص ريكسو التعليمية</div>
+      <h1>{frontmatter.title}</h1>
+      <p class="hero-desc">{frontmatter.description}</p>
+    </header>
+
+    <main class="container">
+      <section class="intro" id="story-intro">
+        <img class="intro-img" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiGcJTrLMZgvJyOOyvxKrPGWHTkNBiRXsQZqG-Rud90ZeaKRjKzeRW3UN2fco_mH5TCJ6zDfk1RvnWMr8_9sdVaNL1SL6PFjyPMZ2JB4FmWPcFqhZlAaIHFT9TF5IBYQiSKAAFTBL0oRlV5uDlRyjxU_H08vL3qj_Wc1txMrOvTpdgeBJt_oaCBj151r50/s300/1000002869.png" alt="ريكسو" width="90" height="90" />
+        <h2>{frontmatter.title}</h2>
+        <p set:html={frontmatter.introText || ''} />
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-start-story">📖 ابدأ القصة</button>
+          <button class="btn btn-quiz" id="btn-start-quiz">🎯 اختبر ابنك</button>
+        </div>
+      </section>
+
+      <section class="quiz-section" id="quiz-section">
+        <h2 class="quiz-title">اختبر فهمك!</h2>
+        <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+        <div id="quiz-container"></div>
+        <div id="quiz-result" style="display:none;"></div>
+      </section>
+
+      <footer class="story-footer">
+        <p>🦕 ريكسو يدعوك لمزيد من القصص!</p>
+        <a href="/stories" class="btn btn-primary" style="text-decoration:none; display:inline-block; margin-top:10px;">📚 اكتشف المزيد من القصص</a>
+      </footer>
+    </main>
+
+    <div id="gallery-wrapper" style="display:none;">
+      <BookGallery3D pages={frontmatter.pages || []} slug={slug} isOpen={true} />
+    </div>
+
+    <Footer />
+
+    <script define:vars={{ quizData: JSON.stringify(frontmatter.quiz || []) }}>
+      const QUIZ_DATA = JSON.parse(quizData);
+
+      // === معالج أزرار القصة ===
+      document.getElementById('btn-start-story').addEventListener('click', () => {
+        document.getElementById('gallery-wrapper').style.display = 'block';
+      });
+
+      document.getElementById('btn-start-quiz').addEventListener('click', () => {
+        document.getElementById('story-intro').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        initQuiz();
+      });
+
+      // === معالج زر الإغلاق ===
+      setTimeout(() => {
+        const closeBtn = document.querySelector('#story-overlay .close-story-btn');
+        if (closeBtn) closeBtn.addEventListener('click', () => {
+          document.getElementById('gallery-wrapper').style.display = 'none';
+        });
+      }, 500);
+
+      // === نظام الاختبار ===
+      let currentQ = 0, score = 0;
+
+      function initQuiz() {
+        currentQ = 0; score = 0;
+        document.getElementById('quiz-result').style.display = 'none';
+        document.getElementById('quiz-container').style.display = 'block';
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = QUIZ_DATA[currentQ];
+        document.getElementById('quiz-progress-fill').style.width = ((currentQ + 1) / QUIZ_DATA.length * 100) + '%';
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = `
+          <div class="question">${currentQ+1}. ${q.q}</div>
+          ${q.opts.map((opt, i) => `<button class="option" data-index="${i}">${opt}</button>`).join('')}
+          <div class="feedback" id="feedback"></div>
+          <button class="next-btn" id="next-btn" style="display:none;">التالي ←</button>
+        `;
+
+        container.querySelectorAll('.option').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const selected = parseInt(e.target.dataset.index);
+            const correct = q.correct;
+            const feedback = document.getElementById('feedback');
+            container.querySelectorAll('.option').forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+              e.target.classList.add('correct');
+              feedback.className = 'feedback show correct';
+              feedback.textContent = '✅ إجابة صحيحة!';
+              score++;
+            } else {
+              e.target.classList.add('wrong');
+              container.querySelector(`.option[data-index="${correct}"]`).classList.add('correct');
+              feedback.className = 'feedback show wrong';
+              feedback.textContent = '❌ الإجابة الصحيحة باللون الأخضر';
+            }
+            document.getElementById('next-btn').style.display = 'block';
+          });
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentQ++;
+          currentQ < QUIZ_DATA.length ? showQuestion() : showResult();
+        });
+      }
+
+      function showResult() {
+        document.getElementById('quiz-container').style.display = 'none';
+        const resultDiv = document.getElementById('quiz-result');
+        resultDiv.style.display = 'block';
+        const emoji = score === QUIZ_DATA.length ? '🏆' : score >= 3 ? '⭐' : '💪';
+        const title = score === QUIZ_DATA.length ? 'ممتاز!' : score >= 3 ? 'جيد!' : 'حاول مرة أخرى';
+        resultDiv.innerHTML = `
+          <div class="result-emoji">${emoji}</div>
+          <div class="result-title">${title}</div>
+          <div class="result-score">${score} / ${QUIZ_DATA.length} إجابات صحيحة</div>
+          <button class="btn btn-primary" onclick="location.reload()" style="margin-top:20px;">🔄 حاول مجدداً</button>
+        `;
+      }
+    </script>
+  </body>
+</html>

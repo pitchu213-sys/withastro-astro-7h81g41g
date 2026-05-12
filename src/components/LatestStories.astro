@@ -1,0 +1,92 @@
+---
+---
+<section class="latest-stories">
+  <h2>✨ أحدث القصص ✨</h2>
+  <div class="stories-grid">
+    <a href="#" class="story-card">
+      <div class="card-thumb">📖</div>
+      <div class="story-info">
+        <h3>مغامرة ريكسو في الغابة</h3>
+        <p>قصة مشوقة عن الصداقة والشجاعة...</p>
+      </div>
+    </a>
+    <a href="#" class="story-card">
+      <div class="card-thumb">📖</div>
+      <div class="story-info">
+        <h3>سر الكنز الضائع</h3>
+        <p>انضم إلى ريكسو في رحلة البحث...</p>
+      </div>
+    </a>
+    <a href="#" class="story-card">
+      <div class="card-thumb">📖</div>
+      <div class="story-info">
+        <h3>رحلة إلى الفضاء</h3>
+        <p>تعرف على الكواكب مع ريكسو...</p>
+      </div>
+    </a>
+    <a href="#" class="story-card">
+      <div class="card-thumb">📖</div>
+      <div class="story-info">
+        <h3>جسم الإنسان العجيب</h3>
+        <p>استكشف أسرار جسمك مع ريكسو...</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<style>
+  .latest-stories {
+    padding: 60px 10%;
+    text-align: center;
+    background: #f4f6f9;
+    direction: rtl;
+  }
+  .latest-stories h2 {
+    font-family: 'Lalezar', cursive;
+    font-size: 2.8rem;
+    color: #1a1a4b;
+    margin-bottom: 40px;
+  }
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .story-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s;
+  }
+  .story-card:hover {
+    transform: translateY(-8px);
+  }
+  .card-thumb {
+    height: 140px;
+    background: linear-gradient(135deg, #f4a023, #ff7043);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: white;
+  }
+  .story-info {
+    padding: 20px;
+  }
+  .story-info h3 {
+    font-size: 1.1rem;
+    color: #1a3c5e;
+    margin: 0 0 10px;
+  }
+  .story-info p {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0;
+    line-height: 1.6;
+  }
+</style>
